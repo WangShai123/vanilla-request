@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>vanilla-request 演示</title>
+    <style>
+      :root {
+        color: #1c222b;
+        background: #f6f7f9;
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      .app {
+        min-height: 100vh;
+      }
+
+      .topbar {
+        align-items: center;
+        background: #ffffff;
+        border-bottom: 1px solid #dfe3ea;
+        display: flex;
+        gap: 24px;
+        justify-content: space-between;
+        padding: 18px 28px;
+      }
+
+      .brand {
+        display: grid;
+        gap: 3px;
+      }
+
+      .brand h1 {
+        font-size: 20px;
+        line-height: 1.2;
+        margin: 0;
+      }
+
+      .brand span {
+        color: #637083;
+        font-size: 13px;
+      }
+
+      .token-bar {
+        align-items: center;
+        display: flex;
+        gap: 10px;
+      }
+
+      .token-bar label {
+        color: #4a5565;
+        font-size: 13px;
+      }
+
+      .token-bar input {
+        border: 1px solid #c9d0dc;
+        border-radius: 6px;
+        color: #1c222b;
+        min-width: 220px;
+        padding: 8px 10px;
+      }
+
+      main {
+        display: grid;
+        gap: 18px;
+        grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+        padding: 24px 28px;
+      }
+
+      section {
+        background: #ffffff;
+        border: 1px solid #dfe3ea;
+        border-radius: 8px;
+      }
+
+      .panel-header {
+        align-items: center;
+        border-bottom: 1px solid #e8ebf0;
+        display: flex;
+        justify-content: space-between;
+        min-height: 58px;
+        padding: 14px 16px;
+      }
+
+      .panel-header h2 {
+        font-size: 15px;
+        line-height: 1.3;
+        margin: 0;
+      }
+
+      .actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      button {
+        background: #2563eb;
+        border: 1px solid #1d4ed8;
+        border-radius: 6px;
+        color: #ffffff;
+        cursor: pointer;
+        min-height: 34px;
+        padding: 7px 11px;
+      }
+
+      button.secondary {
+        background: #ffffff;
+        border-color: #c9d0dc;
+        color: #283341;
+      }
+
+      button.danger {
+        background: #dc2626;
+        border-color: #b91c1c;
+      }
+
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+      }
+
+      .profile {
+        display: grid;
+        gap: 16px;
+        padding: 16px;
+      }
+
+      .metrics {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .metric {
+        border: 1px solid #e1e5ec;
+        border-radius: 8px;
+        display: grid;
+        gap: 6px;
+        min-height: 84px;
+        padding: 12px;
+      }
+
+      .metric span {
+        color: #687386;
+        font-size: 12px;
+      }
+
+      .metric strong {
+        font-size: 24px;
+        line-height: 1;
+      }
+
+      .status-line {
+        align-items: center;
+        color: #4c596b;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        min-height: 28px;
+      }
+
+      .badge {
+        background: #e8f1ff;
+        border: 1px solid #bfd6ff;
+        border-radius: 999px;
+        color: #1e4fb3;
+        font-size: 12px;
+        padding: 3px 8px;
+      }
+
+      .badge.error {
+        background: #fff1f2;
+        border-color: #fecdd3;
+        color: #be123c;
+      }
+
+      .badge.ok {
+        background: #ecfdf5;
+        border-color: #bbf7d0;
+        color: #047857;
+      }
+
+      .field-grid {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+
+      .field {
+        border: 1px solid #e1e5ec;
+        border-radius: 8px;
+        display: grid;
+        gap: 6px;
+        min-width: 0;
+        padding: 12px;
+      }
+
+      .field span {
+        color: #687386;
+        font-size: 12px;
+      }
+
+      .field code {
+        color: #253044;
+        font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+
+      .orders {
+        border-collapse: collapse;
+        width: 100%;
+      }
+
+      .orders th,
+      .orders td {
+        border-bottom: 1px solid #edf0f4;
+        font-size: 13px;
+        padding: 11px 16px;
+        text-align: left;
+      }
+
+      .orders th {
+        color: #637083;
+        font-weight: 600;
+      }
+
+      .log {
+        background: #111827;
+        border-radius: 0 0 8px 8px;
+        color: #d1d5db;
+        font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+        font-size: 12px;
+        height: 360px;
+        margin: 0;
+        overflow: auto;
+        padding: 14px;
+        white-space: pre-wrap;
+      }
+
+      @media (max-width: 860px) {
+        .topbar,
+        main {
+          padding-left: 16px;
+          padding-right: 16px;
+        }
+
+        .topbar,
+        .token-bar {
+          align-items: stretch;
+          flex-direction: column;
+        }
+
+        .token-bar input {
+          min-width: 0;
+          width: 100%;
+        }
+
+        main,
+        .metrics,
+        .field-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <h1>vanilla-request</h1>
+          <span>请求配置、拦截器与 vanilla-signal-query 组合演示</span>
+        </div>
+        <div class="token-bar">
+          <label for="tokenInput">授权 token</label>
+          <input id="tokenInput" autocomplete="off" />
+        </div>
+      </header>
+
+      <main>
+        <section>
+          <div class="panel-header">
+            <h2>客户概览</h2>
+            <div class="actions">
+              <button id="refreshProfile" type="button">刷新</button>
+              <button id="abortProfile" class="danger" type="button">
+                中断
+              </button>
+            </div>
+          </div>
+          <div class="profile">
+            <div id="profileStatus" class="status-line"></div>
+            <div class="metrics">
+              <div class="metric">
+                <span>客户</span>
+                <strong id="profileName">-</strong>
+              </div>
+              <div class="metric">
+                <span>账户等级</span>
+                <strong id="profilePlan">-</strong>
+              </div>
+              <div class="metric">
+                <span>请求次数</span>
+                <strong id="requestCount">0</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <div class="panel-header">
+            <h2>请求日志</h2>
+            <div class="actions">
+              <button id="clearLog" class="secondary" type="button">
+                清空
+              </button>
+            </div>
+          </div>
+          <pre id="log" class="log"></pre>
+        </section>
+
+        <section>
+          <div class="panel-header">
+            <h2>订单列表</h2>
+            <div class="actions">
+              <button id="reloadOrders" class="secondary" type="button">
+                重新加载
+              </button>
+              <button id="createOrder" type="button">创建订单</button>
+            </div>
+          </div>
+          <table class="orders">
+            <thead>
+              <tr>
+                <th>编号</th>
+                <th>客户</th>
+                <th>金额</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody id="ordersBody"></tbody>
+          </table>
+        </section>
+
+        <section>
+          <div class="panel-header">
+            <h2>错误场景</h2>
+            <div class="actions">
+              <button id="loadSecret" class="secondary" type="button">
+                访问受限接口
+              </button>
+            </div>
+          </div>
+          <div class="profile">
+            <div id="errorStatus" class="status-line">
+              <span class="badge">等待触发</span>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <div class="panel-header">
+            <h2>响应数据处理</h2>
+            <div class="actions">
+              <button id="loadRaw" class="secondary" type="button">
+                读取原始文本
+              </button>
+            </div>
+          </div>
+          <div class="profile">
+            <div id="rawStatus" class="status-line">
+              <span class="badge">等待触发</span>
+            </div>
+            <div class="field">
+              <span>transformResponse 返回值</span>
+              <code id="rawText">-</code>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <div class="panel-header">
+            <h2>JWT 自动续期</h2>
+            <div class="actions">
+              <button id="jwtLoad" type="button">请求会员资料</button>
+              <button id="jwtExpire" class="secondary" type="button">
+                使 token 过期
+              </button>
+              <button id="jwtExpireRefresh" class="danger" type="button">
+                使 refresh 过期
+              </button>
+            </div>
+          </div>
+          <div class="profile">
+            <div id="jwtStatus" class="status-line">
+              <span class="badge">等待请求</span>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <span>access token</span>
+                <code id="jwtToken">-</code>
+              </div>
+              <div class="field">
+                <span>refresh token</span>
+                <code id="jwtRefreshToken">-</code>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/index.ts"></script>
+  </body>
+</html>

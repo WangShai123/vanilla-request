@@ -1,0 +1,60 @@
+{
+  "name": "vanilla-request",
+  "version": "1.0.0",
+  "private": false,
+  "description": "A lightweight vanilla JavaScript request library.",
+  "keywords": [
+    "request",
+    "fetch",
+    "http",
+    "vanilla"
+  ],
+  "homepage": "https://github.com/WangShai123/vanilla-request",
+  "bugs": {
+    "url": "https://github.com/WangShai123/vanilla-request/issues"
+  },
+  "license": "ISC",
+  "author": "Wang Shai <hiwangshai@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WangShai123/vanilla-request.git"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "browser": "dist/index.umd.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "dist/index.umd.js",
+  "exports": {
+    ".": "./dist/index.js",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "pack": "vp pack",
+    "dev": "vp dev",
+    "test": "vp test",
+    "check": "vp check",
+    "lint": "vp lint",
+    "prepublishOnly": "vp run build"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@tsdown/css": "latest",
+    "jsdom": "^30.0.1",
+    "typescript": "latest",
+    "vanilla-signal": "latest",
+    "vanilla-signal-query": "^1.1.4",
+    "vite-plus": "latest"
+  },
+  "registry": {
+    "type": "git",
+    "url": "git+https://github.com/WangShai123/vanilla-request.git"
+  }
+}
