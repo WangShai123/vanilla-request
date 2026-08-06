@@ -1,5 +1,3 @@
 .DS_Store
-node_modules
 .vscode
-demo/
-AGENTS.md
+node_modules
