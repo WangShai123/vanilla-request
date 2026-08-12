@@ -158,6 +158,7 @@ jwtApi.interceptors.error.use(async (error, event) => {
 const profileQuery = createQuery<Profile>({
   client: queryClient,
   keepPreviousData: true,
+  normalize: false,
   queryFn: api.queryFn<Profile>('profile'),
   queryKey: ['profile'],
   retry: 0,
@@ -167,6 +168,7 @@ const profileQuery = createQuery<Profile>({
 const ordersQuery = createQuery<Order[]>({
   client: queryClient,
   keepPreviousData: true,
+  normalize: false,
   queryFn: api.queryFn<Order[]>('orders'),
   queryKey: ['orders'],
   staleTime: 15_000,

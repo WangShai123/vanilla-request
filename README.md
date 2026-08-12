@@ -7,6 +7,8 @@ It works well with the `queryFn()` adapter pattern used by
 HTTP requests into query functions while filling the everyday gaps around
 `fetch`: global configuration, request interception, response unwrapping, error
 normalization, authorization headers, and request recovery.
+For upload requests that need progress events, it automatically switches from
+`fetch` to `XMLHttpRequest` when `onUploadProgress` is provided.
 
 It does not implement caching, deduplication, retries, timeouts, request state,
 or invalidation. Those data-management responsibilities belong to
@@ -64,6 +66,7 @@ const profile = createQuery({
   client: queryClient,
   queryKey: ['profile'],
   queryFn: api.queryFn('profile'),
+  normalize: false,
   staleTime: 60_000,
   retry: 1,
   timeout: 8_000,
@@ -74,9 +77,13 @@ const profile = createQuery({
 
 - `vanilla-request` handles HTTP request configuration, request/response
   interception, response parsing, error normalization, request recovery, and
-  returning business data.
+  returning business data. Upload requests use `fetch` by default and switch to
+  XHR only when `onUploadProgress` is provided.
 - `vanilla-signal-query` handles reactive query state, caching, stale data,
   retries, timeouts, cancellation, invalidation, and local mutation.
+- `api.queryFn()` returns the data already produced by `vanilla-request`.
+  Disable `vanilla-signal-query` response normalization with `normalize: false`
+  unless you intentionally want another query-layer normalization step.
 - No business response format is assumed. Use response interceptors to unwrap
   project-specific envelopes such as `{ success, data, code, message }`.
 - `4xx` and `5xx` responses are not treated as successful by default. If the

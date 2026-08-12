@@ -1,6 +1,6 @@
 {
   "name": "vanilla-request",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": false,
   "description": "A lightweight vanilla JavaScript request library.",
   "keywords": [
@@ -37,20 +37,19 @@
   },
   "scripts": {
     "build": "vp pack",
-    "pack": "vp pack",
+    "pack": "vp check --fix && vp pack",
     "dev": "vp dev",
     "test": "vp test",
     "check": "vp check",
     "lint": "vp lint",
     "prepublishOnly": "vp run build"
   },
-  "dependencies": {},
   "devDependencies": {
     "@tsdown/css": "latest",
     "jsdom": "^30.0.1",
     "typescript": "latest",
-    "vanilla-signal": "latest",
-    "vanilla-signal-query": "^1.1.4",
+    "vanilla-signal": "^1.1.14",
+    "vanilla-signal-query": "^1.1.6",
     "vite-plus": "latest"
   },
   "registry": {

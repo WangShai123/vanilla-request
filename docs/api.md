@@ -374,13 +374,24 @@ const created = await api.post<Order>(
 );
 ```
 
-上传 `FormData` 时会原样传给 fetch：
+上传 `FormData` 时默认原样传给 fetch：
 
 ```ts
 const form = new FormData();
 form.append('file', file);
 
-await api.post('uploads', form);
+await api.post('photos', form);
+```
+
+如果需要上传进度，传入 `onUploadProgress`。此时内部会自动切换为
+`XMLHttpRequest`，并继续复用响应解析、响应拦截器和错误拦截器。
+
+```ts
+await api.post('photos', form, {
+  onUploadProgress({ loaded, total, progress }) {
+    console.log(loaded, total, progress);
+  },
+});
 ```
 
 ## put(url, body?, options?)
@@ -419,12 +430,13 @@ interface RequestOptions<TBody = unknown> {
   body?: BodyInit | TBody;
   data?: BodyInit | TBody;
   headers?: HeadersSource;
-  searchParams?: SearchParamsSource;
+  meta?: unknown;
+  onUploadProgress?: (progress: UploadProgress) => void;
   responseType?: ResponseType;
+  searchParams?: SearchParamsSource;
+  signal?: AbortSignal;
   transformResponse?: ResponseTransformSource<TBody>;
   validateStatus?: (status: number, response: Response) => boolean;
-  meta?: unknown;
-  signal?: AbortSignal;
 }
 ```
 
@@ -469,6 +481,34 @@ await api.request({
 
 当 `body` 和 `data` 同时存在时，`body` 优先。
 
+### onUploadProgress
+
+`onUploadProgress` 用于接收上传进度。浏览器 `fetch` 不提供上传进度事件，因此只有传入该选项时，当前请求会自动走 `XMLHttpRequest`。
+
+```ts
+interface UploadProgress {
+  lengthComputable: boolean;
+  loaded: number;
+  progress?: number;
+  total?: number;
+}
+```
+
+```ts
+const form = new FormData();
+form.append('file', file);
+
+await api.post('photos', form, {
+  onUploadProgress(event) {
+    if (event.progress !== undefined) {
+      setPercent(Math.round(event.progress * 100));
+    }
+  },
+});
+```
+
+未传入 `onUploadProgress` 时，请求仍然使用 `fetch`。
+
 ### meta
 
 `meta` 是不会传给 fetch 的业务上下文，可以在拦截器、错误处理、请求重放中使用。
@@ -504,7 +544,9 @@ controller.abort();
 await task;
 ```
 
-配合 `vanilla-signal-query` 时，`queryFn` 会自动传递 query 的 signal。
+配合 `vanilla-signal-query` 时，`queryFn` 会自动传递 query 的 signal。由于
+`queryFn` 返回的是 `vanilla-request` 已处理后的数据，推荐在 `createQuery` 中配置
+`normalize: false`，让响应解包和错误恢复继续由请求实例负责。
 
 ## 默认实例方法
 

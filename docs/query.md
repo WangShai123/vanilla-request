@@ -1,8 +1,8 @@
 # 配合 vanilla-signal-query
 
-`vanilla-signal-query` 指挥 `vanilla-request` 去干活（执行请求），把数据交给 `vanilla-signal` 去渲染。
+`vanilla-signal-query` 是 `vanilla-request` 的可选集成目标。需要 query 状态、缓存、去重、重试、超时、中断和失效管理时，可以把请求实例的 `queryFn()` 交给 `createQuery`。
 
-`vanilla-signal-query` 只负责接收 所期望的成功的 异步响应数据，除非天塌了（请求一直失败，拿不到成功的响应数据）。
+`vanilla-request` 仍然只负责 HTTP 请求本身：准备请求、执行请求、解析响应、运行拦截器、做请求级错误恢复，并返回业务数据。
 
 ## 推荐写法
 
@@ -13,6 +13,7 @@ const profile = createQuery({
   client: queryClient,
   queryKey: ['profile'],
   staleTime: 60_000,
+  normalize: false,
   queryFn: api.queryFn<Profile>('profile'),
 });
 ```
@@ -26,10 +27,13 @@ const profile = createQuery({
 - `signal`：用于 query 超时、中断和请求取消。
 - `meta`：用于业务自定义请求上下文。
 
+`vanilla-request` 已经完成 HTTP 响应解析、响应拦截器处理和错误恢复，`queryFn()` 返回的是最终要交给 query 管理的业务数据。`vanilla-signal-query` 新版默认会对 `{ success, data, message, code }` 风格响应做 `normalize`，所以配合 `api.queryFn()` 时推荐显式配置 `normalize: false`，避免 query 层再次解包或转换已经处理好的数据。
+
 ```ts
 const user = createQuery({
   client: queryClient,
   queryKey: ['user', userId],
+  normalize: false,
   queryFn: api.queryFn<User>((context) => ({
     url: `users/${context.queryKey[1]}`,
     meta: {
@@ -80,6 +84,7 @@ api.interceptors.error.use(async (error, event) => {
 const profile = createQuery({
   client: queryClient,
   queryKey: ['profile'],
+  normalize: false,
   queryFn: api.queryFn<Profile>('profile'),
   staleTime: 60_000,
 });
@@ -99,6 +104,7 @@ const profile = createQuery({
 - retry
 - retryDelay
 - timeout
+- normalize
 - abort 状态
 - invalidate
 - prefetch
@@ -123,6 +129,7 @@ const orders = createQuery({
   client: queryClient,
   queryKey: ['orders'],
   staleTime: 30_000,
+  normalize: false,
   queryFn: api.queryFn<Order[]>('orders'),
 });
 ```

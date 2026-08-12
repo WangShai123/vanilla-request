@@ -24,7 +24,7 @@ describe('createRequest', () => {
   it('applies baseURL, default params, default headers and JSON body', async () => {
     const calls: FetchRecord[] = [];
     const client = createRequest({
-      baseURL: 'https://api.example.test/v1/',
+      baseURL: 'https://jsonplaceholder.typicode.com/',
       fetch: mockFetch(calls, () => jsonResponse({ id: 1, name: 'Ada' })),
       headers: () => ({
         Authorization: 'Bearer token-1',
@@ -51,7 +51,7 @@ describe('createRequest', () => {
     expect(data).toEqual({ id: 1, name: 'Ada' });
     expect(calls).toHaveLength(1);
     expect(calls[0].url).toBe(
-      'https://api.example.test/v1/users?locale=zh-CN&page=2'
+      'https://jsonplaceholder.typicode.com/users?locale=zh-CN&page=2'
     );
     expect(calls[0].method).toBe('POST');
     expect(calls[0].headers.get('Authorization')).toBe('Bearer token-1');
@@ -63,7 +63,7 @@ describe('createRequest', () => {
   it('runs request and response interceptors in order', async () => {
     const calls: FetchRecord[] = [];
     const client = createRequest({
-      baseURL: 'https://api.example.test/',
+      baseURL: 'https://jsonplaceholder.typicode.com/',
       fetch: mockFetch(calls, () =>
         jsonResponse({
           data: {
@@ -81,7 +81,7 @@ describe('createRequest', () => {
       return data.data;
     });
 
-    const data = await client.get<{ id: number }>('profile');
+    const data = await client.get<{ id: number }>('users/1');
 
     expect(data).toEqual({ id: 1 });
     expect(calls[0].headers.get('Authorization')).toBe(
@@ -105,7 +105,7 @@ describe('createRequest', () => {
       ),
     });
 
-    await expect(client.get('/secret')).rejects.toMatchObject({
+    await expect(client.get('/todos/1')).rejects.toMatchObject({
       data: {
         code: 'NO_ACCESS',
       },
@@ -118,7 +118,7 @@ describe('createRequest', () => {
   it('infers JSON response types from standard and structured content types', async () => {
     const client = createRequest({
       fetch: mockFetch([], (url) => {
-        if (url.endsWith('/problem')) {
+        if (url.endsWith('/posts/1')) {
           return jsonResponse(
             {
               detail: 'Invalid token',
@@ -148,12 +148,12 @@ describe('createRequest', () => {
       }),
     });
 
-    await expect(client.get('/profile')).resolves.toEqual({
+    await expect(client.get('/users/1')).resolves.toEqual({
       data: {
         id: 1,
       },
     });
-    await expect(client.get('/problem')).rejects.toMatchObject({
+    await expect(client.get('/posts/1')).rejects.toMatchObject({
       data: {
         detail: 'Invalid token',
       },
@@ -170,7 +170,7 @@ describe('createRequest', () => {
       ),
     });
 
-    const data = await client.get<string>('/raw', {
+    const data = await client.get<string>('/comments/1', {
       responseType: 'text',
     });
 
@@ -191,7 +191,7 @@ describe('createRequest', () => {
       }),
     });
 
-    const data = await client.get<{ id: number }>('/profile', {
+    const data = await client.get<{ id: number }>('/users/1', {
       transformResponse: [
         (data) =>
           (data as { envelope: { data: { id: number } } }).envelope.data,
@@ -215,7 +215,7 @@ describe('createRequest', () => {
       transformResponse: (_data, context) => context.rawData,
     });
 
-    const data = await client.get<string>('/profile');
+    const data = await client.get<string>('/users/1');
 
     expect(data).toBe(JSON.stringify({ id: 1 }));
   });
@@ -231,11 +231,11 @@ describe('createRequest', () => {
       ),
     });
 
-    await expect(client.get('/broken')).rejects.toMatchObject({
+    await expect(client.get('/comments/1')).rejects.toMatchObject({
       code: 'PARSE_ERROR',
       name: 'RequestError',
       request: {
-        input: '/broken',
+        input: '/comments/1',
       },
     });
   });
@@ -252,11 +252,11 @@ describe('createRequest', () => {
       ) as typeof fetch,
     });
 
-    await expect(network.get('/offline')).rejects.toMatchObject({
+    await expect(network.get('/posts/1')).rejects.toMatchObject({
       code: 'NETWORK_ERROR',
       name: 'RequestError',
     });
-    await expect(aborted.get('/slow')).rejects.toMatchObject({
+    await expect(aborted.get('/todos/1')).rejects.toMatchObject({
       name: 'AbortError',
     });
   });
@@ -278,10 +278,10 @@ describe('createRequest', () => {
 
     client.interceptors.error.use((_error, event) => {
       phases.push(event.phase);
-      expect(event.request?.input).toBe('/secret');
+      expect(event.request?.input).toBe('/todos/1');
     });
 
-    await expect(client.get('/secret')).rejects.toMatchObject({
+    await expect(client.get('/todos/1')).rejects.toMatchObject({
       status: 403,
     });
     expect(phases).toEqual(['status']);
@@ -319,7 +319,7 @@ describe('createRequest', () => {
     });
 
     try {
-      await client.get('/session');
+      await client.get('/users/1');
       throw new Error('Expected request to fail');
     } catch (error) {
       expect(isRequestError(error)).toBe(true);
@@ -333,12 +333,12 @@ describe('createRequest', () => {
     let refreshToken = 'refresh-live';
     const calls: FetchRecord[] = [];
     const client = createRequest({
-      baseURL: 'https://api.example.test/',
+      baseURL: 'https://jsonplaceholder.typicode.com/',
       fetch: mockFetch(calls, (url, init) => {
         const path = new URL(url).pathname;
         const auth = new Headers(init.headers).get('Authorization');
 
-        if (path.endsWith('/auth/refresh')) {
+        if (path.endsWith('/posts')) {
           const body = JSON.parse(stringifyBody(init.body) ?? '{}') as {
             refreshToken?: string;
           };
@@ -409,13 +409,13 @@ describe('createRequest', () => {
 
       if (
         error.code === 'TOKEN_EXPIRED' &&
-        request.input !== 'auth/refresh' &&
+        request.input !== 'posts' &&
         !(request.meta as { retried?: boolean } | undefined)?.retried
       ) {
         const tokens = await client.post<{
           refreshToken: string;
           token: string;
-        }>('auth/refresh', {
+        }>('posts', {
           refreshToken,
         });
         token = tokens.token;
@@ -430,15 +430,15 @@ describe('createRequest', () => {
       }
     });
 
-    const data = await client.get<{ name: string }>('member');
+    const data = await client.get<{ name: string }>('users/1');
 
     expect(data).toEqual({ name: 'JWT member' });
     expect(token).toBe('access-next');
     expect(refreshToken).toBe('refresh-next');
     expect(calls.map((call) => new URL(call.url).pathname)).toEqual([
-      '/member',
-      '/auth/refresh',
-      '/member',
+      '/users/1',
+      '/posts',
+      '/users/1',
     ]);
   });
 });
@@ -447,7 +447,7 @@ describe('vanilla-signal-query integration', () => {
   it('uses vanilla-signal-query cache instead of refetching fresh data', async () => {
     const calls: FetchRecord[] = [];
     const request = createRequest({
-      baseURL: 'https://api.example.test/',
+      baseURL: 'https://jsonplaceholder.typicode.com/',
       fetch: mockFetch(calls, () =>
         jsonResponse({
           id: calls.length,
@@ -459,8 +459,9 @@ describe('vanilla-signal-query integration', () => {
 
     const first = createQuery<{ id: number; name: string }>({
       client: queryClient,
-      queryFn: request.queryFn<{ id: number; name: string }>('profile'),
-      queryKey: ['profile'],
+      normalize: false,
+      queryFn: request.queryFn<{ id: number; name: string }>('users/1'),
+      queryKey: ['users', 1],
       staleTime: 1000,
     });
 
@@ -469,8 +470,9 @@ describe('vanilla-signal-query integration', () => {
 
     const second = createQuery<{ id: number; name: string }>({
       client: queryClient,
-      queryFn: request.queryFn<{ id: number; name: string }>('profile'),
-      queryKey: ['profile'],
+      normalize: false,
+      queryFn: request.queryFn<{ id: number; name: string }>('users/1'),
+      queryKey: ['users', 1],
       staleTime: 1000,
     });
 
@@ -498,8 +500,9 @@ describe('vanilla-signal-query integration', () => {
     });
 
     const query = createQuery<{ ok: boolean }>({
-      queryFn: request.queryFn<{ ok: boolean }>('/slow'),
-      queryKey: ['abort'],
+      normalize: false,
+      queryFn: request.queryFn<{ ok: boolean }>('/todos/1'),
+      queryKey: ['todos', 1, 'abort'],
     });
 
     await tick();
@@ -507,6 +510,42 @@ describe('vanilla-signal-query integration', () => {
     query.abort();
 
     expect(calls[0].signal?.aborted).toBe(true);
+
+    query.destroy();
+  });
+
+  it('keeps request data intact when query normalization is disabled', async () => {
+    const request = createRequest({
+      fetch: mockFetch([], () =>
+        jsonResponse({
+          data: {
+            message: 'Do not unwrap this nested payload',
+          },
+          success: true,
+        })
+      ),
+    });
+
+    const query = createQuery<{
+      data: { message: string };
+      success: boolean;
+    }>({
+      normalize: false,
+      queryFn: request.queryFn<{
+        data: { message: string };
+        success: boolean;
+      }>('/posts/1'),
+      queryKey: ['posts', 1, 'business-envelope-as-data'],
+    });
+
+    await query.promise();
+
+    expect(query()).toEqual({
+      data: {
+        message: 'Do not unwrap this nested payload',
+      },
+      success: true,
+    });
 
     query.destroy();
   });

@@ -1,15 +1,21 @@
-//#region src/index.d.ts
+//#region src/core/types.d.ts
 type MaybePromise<T> = T | Promise<T>;
 type HeaderValue = string | number | boolean | null | undefined;
 type HeaderRecord = Record<string, HeaderValue>;
 type RequestMethod = 'DELETE' | 'GET' | 'HEAD' | 'OPTIONS' | 'PATCH' | 'POST' | 'PUT';
 type RequestPhase = 'setup' | 'request' | 'fetch' | 'parse' | 'status' | 'response';
 type ResponseType = 'arrayBuffer' | 'auto' | 'blob' | 'formData' | 'json' | 'response' | 'text';
-interface QueryContext {
+interface QueryContext<TQueryKey = unknown> {
   attempt: number;
   meta?: unknown;
-  queryKey: unknown;
+  queryKey: TQueryKey;
   signal?: AbortSignal;
+}
+interface UploadProgress {
+  lengthComputable: boolean;
+  loaded: number;
+  progress?: number;
+  total?: number;
 }
 interface RequestContext<TBody = unknown> {
   body?: TBody;
@@ -50,6 +56,7 @@ interface RequestOptions<TBody = unknown> extends Omit<RequestInit, 'body' | 'he
   headers?: HeadersSource;
   meta?: unknown;
   method?: RequestMethod | Lowercase<RequestMethod>;
+  onUploadProgress?: (progress: UploadProgress) => void;
   responseType?: ResponseType;
   searchParams?: SearchParamsSource;
   transformResponse?: ResponseTransformSource<TBody>;
@@ -86,7 +93,7 @@ interface InterceptorManager<THandler> {
   eject(id: number): void;
   use(handler: THandler): number;
 }
-type QueryRequestFactory<TBody = unknown> = (context: QueryContext) => MaybePromise<RequestInput<TBody>>;
+type QueryRequestFactory<TBody = unknown, TQueryKey = unknown> = (context: QueryContext<TQueryKey>) => MaybePromise<RequestInput<TBody>>;
 type RequestInput<TBody = unknown> = string | URL | RequestOptions<TBody> | [string | URL, RequestOptions<TBody>?];
 interface RequestClient {
   defaults: RequestClientOptions;
@@ -102,16 +109,20 @@ interface RequestClient {
   patch<TData = unknown, TBody = unknown>(input: string | URL, body?: BodyInit | TBody, options?: RequestOptions<TBody>): Promise<TData>;
   post<TData = unknown, TBody = unknown>(input: string | URL, body?: BodyInit | TBody, options?: RequestOptions<TBody>): Promise<TData>;
   put<TData = unknown, TBody = unknown>(input: string | URL, body?: BodyInit | TBody, options?: RequestOptions<TBody>): Promise<TData>;
-  queryFn<TData = unknown, TBody = unknown>(input: RequestInput<TBody> | QueryRequestFactory<TBody>): (context: QueryContext) => Promise<TData>;
+  queryFn<TData = unknown, TBody = unknown, TQueryKey = unknown>(input: RequestInput<TBody> | QueryRequestFactory<TBody, TQueryKey>): (context: QueryContext<TQueryKey>) => Promise<TData>;
   request<TData = unknown, TBody = unknown>(input: RequestInput<TBody>, options?: RequestOptions<TBody>): Promise<TData>;
   send<TData = unknown, TBody = unknown>(input: RequestInput<TBody>, options?: RequestOptions<TBody>): Promise<RequestResult<TData, TBody>>;
 }
+//#endregion
+//#region src/core/error.d.ts
+declare function isRequestError(error: unknown): error is RequestError;
+declare function createRequestError<TData = unknown, TBody = unknown>(message: string, details: Omit<RequestError<TData, TBody>, 'message' | 'name'>): RequestError<TData, TBody>;
+//#endregion
+//#region src/index.d.ts
 declare const requestClient: RequestClient;
 declare function createRequest(defaults?: RequestClientOptions): RequestClient;
 declare function request<TData = unknown, TBody = unknown>(input: RequestInput<TBody>, options?: RequestOptions<TBody>): Promise<TData>;
 declare function get<TData = unknown, TBody = unknown>(input: string | URL, options?: RequestOptions<TBody>): Promise<TData>;
 declare function post<TData = unknown, TBody = unknown>(input: string | URL, body?: BodyInit | TBody, options?: RequestOptions<TBody>): Promise<TData>;
-declare function isRequestError(error: unknown): error is RequestError;
-declare function createRequestError<TData = unknown, TBody = unknown>(message: string, details: Omit<RequestError<TData, TBody>, 'message' | 'name'>): RequestError<TData, TBody>;
 //#endregion
-export { ErrorInterceptor, HeaderRecord, HeaderValue, HeadersSource, InterceptorManager, MaybePromise, NormalizedRequestOptions, QueryContext, QueryRequestFactory, RequestClient, RequestClientOptions, RequestContext, RequestContextDraft, RequestError, RequestErrorEvent, RequestInput, RequestInterceptor, RequestMethod, RequestOptions, RequestPhase, RequestResult, ResponseInterceptor, ResponseTransformContext, ResponseTransformSource, ResponseTransformer, ResponseType, SearchParamsSource, createRequest, createRequestError, get, isRequestError, post, request, requestClient };
+export { ErrorInterceptor, HeaderRecord, HeaderValue, HeadersSource, InterceptorManager, MaybePromise, NormalizedRequestOptions, QueryContext, QueryRequestFactory, RequestClient, RequestClientOptions, RequestContext, RequestContextDraft, RequestError, RequestErrorEvent, RequestInput, RequestInterceptor, RequestMethod, RequestOptions, RequestPhase, RequestResult, ResponseInterceptor, ResponseTransformContext, ResponseTransformSource, ResponseTransformer, ResponseType, SearchParamsSource, UploadProgress, createRequest, createRequestError, get, isRequestError, post, request, requestClient };
