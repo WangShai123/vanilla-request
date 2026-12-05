@@ -19,6 +19,10 @@
     "type": "git",
     "url": "git+https://github.com/WangShai123/vanilla-request.git"
   },
+  "registry": {
+    "type": "git",
+    "url": "git+https://github.com/WangShai123/vanilla-request.git"
+  },
   "files": [
     "dist"
   ],
@@ -45,22 +49,10 @@
     "prepublishOnly": "vp run build"
   },
   "devDependencies": {
-    "@tsdown/css": "latest",
-    "jsdom": "^30.0.1",
-    "typescript": "latest",
-    "vanilla-signal": "^1.1.14",
-    "vanilla-signal-query": "^1.1.6",
-    "vite-plus": "latest"
-  },
-  "registry": {
-    "type": "git",
-    "url": "git+https://github.com/WangShai123/vanilla-request.git"
-  },
-  "devEngines": {
-    "packageManager": {
-      "name": "npm",
-      "version": "12.0.2",
-      "onFail": "download"
-    }
+    "jsdom": "^31.0.1",
+    "typescript": "^7.0.2",
+    "vanilla-signal": "^1.1.15",
+    "vanilla-signal-query": "^1.1.7",
+    "vite-plus": "catalog:"
   }
 }

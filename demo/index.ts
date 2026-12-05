@@ -5,7 +5,7 @@ import {
   createRequest,
   createRequestError,
   isRequestError,
-} from './src/index.ts';
+} from '../src/index.ts';
 
 interface ApiEnvelope<T> {
   data?: T;

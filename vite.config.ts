@@ -1,6 +1,5 @@
 import { defineConfig } from 'vite-plus';
-import type { OxfmtConfig } from 'oxfmt';
-
+import type { OxfmtConfig } from 'vite-plus/fmt';
 import fmtConfig from './.oxfmtrc.json' with { type: 'json' };
 
 export default defineConfig({
@@ -17,16 +16,16 @@ export default defineConfig({
       platform: 'browser',
       minify: true,
       clean: true,
-      css: {
-        minify: true,
+      outputOptions: {
+        comments: { annotation: false },
       },
       outExtensions({ format }) {
         return {
           js: format === 'es' ? '.js' : '.js',
         };
       },
-      dts: true,
-      exports: true,
+      dts: { generator: 'tsrs' },
+      exports: false,
       sourcemap: false,
     },
   ],
